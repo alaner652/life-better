@@ -107,16 +107,114 @@ HealthOS 並非：
 
 ---
 
-## 技術架構
+## 系統設計
 
-| 層次 | 技術 |
-|------|------|
-| Frontend | Next.js、TypeScript、Tailwind CSS |
-| Backend | Next.js Route Handlers |
-| Database | Supabase PostgreSQL |
-| Storage | Supabase Storage |
-| AI | OpenAI API |
-| Data Sources | Apple Health、體重計、使用者文字輸入、飲食照片 |
+### 資料輸入流程
+
+```mermaid
+flowchart TD
+    User([使用者]) --> Input{輸入方式}
+
+    Input --> Text[文字流水帳]
+    Input --> Photo[飲食照片]
+    Input --> AH[Apple Health 同步]
+
+    Text  --> LogAPI[Route Handler\n/api/log]
+    Photo --> LogAPI
+
+    AH    --> SyncAPI[Route Handler\n/api/health-sync]
+
+    LogAPI  --> Gemini[Google Gemini API\nFlash / Vision]
+
+    Gemini --> Diet[飲食紀錄]
+    Gemini --> Workout[訓練紀錄]
+    Gemini --> Sleep[睡眠紀錄]
+
+    Photo --> Storage[(Supabase Storage\n圖片)]
+
+    Diet    --> DB[(Supabase PostgreSQL)]
+    Workout --> DB
+    Sleep   --> DB
+    SyncAPI --> DB
+
+    DB --> Analysis[Route Handler\n/api/analysis]
+    Analysis --> AI2[Google Gemini API\n分析生成]
+
+    AI2 --> Daily[每日摘要]
+    AI2 --> Trend[長期趨勢]
+    AI2 --> Suggest[個人化建議]
+
+    Daily   --> Dashboard[Dashboard]
+    Trend   --> Dashboard
+    Suggest --> Dashboard
+```
+
+### 系統架構分層
+
+```mermaid
+flowchart LR
+    subgraph FE ["前端層 — Next.js App Router"]
+        P1[Dashboard]
+        P2[日誌輸入]
+        P3[個人檔案]
+        P4[分析報告]
+    end
+
+    subgraph API ["後端層 — Route Handlers"]
+        A1[/api/log]
+        A2[/api/health-sync]
+        A3[/api/analysis]
+        A4[/api/profile]
+    end
+
+    subgraph AI ["AI 層 — Google Gemini"]
+        O1[文字解析\nGemini Flash]
+        O2[圖片辨識\nGemini Flash Vision]
+        O3[分析生成\nGemini Flash]
+    end
+
+    subgraph Store ["儲存層 — Supabase"]
+        DB[(PostgreSQL\n結構化資料)]
+        FS[(Storage\n飲食照片)]
+    end
+
+    subgraph Ext ["外部資料源"]
+        AH[Apple Health\nHealthKit]
+    end
+
+    FE  --> API
+    API --> AI
+    API --> Store
+    AI  --> Store
+    Ext --> API
+```
+
+### 資料庫 Schema（主要資料表）
+
+```
+users            — 使用者帳號
+user_profiles    — 個人健康檔案（身高、體重、目標等）
+daily_logs       — 每日原始流水帳輸入
+food_records     — 解析後飲食紀錄（熱量、蛋白質、脂肪、碳水）
+workout_records  — 解析後訓練紀錄（動作、重量、組數、次數）
+sleep_records    — 睡眠紀錄（開始、結束、品質）
+weight_records   — 體重紀錄（手動 + Apple Health 同步）
+```
+
+---
+
+## 技術選用
+
+| 層次 | 技術 | 選用理由 |
+|------|------|----------|
+| Frontend | **Next.js + TypeScript** | App Router 支援 Server Components，降低 client bundle；TypeScript 在複雜資料模型下減少 runtime 錯誤 |
+| Styling | **Tailwind CSS v4** | Utility-first 開發速度快，設計一致性高，不需維護 CSS 檔案 |
+| Backend | **Next.js Route Handlers** | 同一個 repo、同一個 deploy，無需另起 Express/Fastify；對 MVP 規模足夠 |
+| Database | **Supabase PostgreSQL** | 內建 Auth、Row Level Security（資料天生隔離）、Realtime、免費額度對個人專案足夠；比自架 Postgres 少維運成本 |
+| Storage | **Supabase Storage** | 與 PostgreSQL 共用 Auth/RLS，飲食照片上傳後可直接綁定 user_id，不需另設 ACL |
+| AI — 解析 | **Google Gemini Flash** | 支援中文與 Vision（飲食照片估算），單一 API 覆蓋文字與圖片；免費額度（1,500 req/day、1M TPM）對個人日記量綽綽有餘 |
+| AI — 分析 | **Google Gemini Flash** | 可注入 Profile + 歷史摘要做個人化建議；Flash 速度快、成本低，分析任務不需旗艦模型 |
+| Apple Health 整合 | **iOS Shortcut → Webhook** | MVP 階段不需開發 native App；Shortcut 可讀取 HealthKit 並 POST 到 `/api/health-sync`，零 App Store 審核成本 |
 
 ---
 
