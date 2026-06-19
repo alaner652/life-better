@@ -82,7 +82,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center gap-2 pb-2">
             <Scale size={16} className="text-muted-foreground" />

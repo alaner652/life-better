@@ -119,8 +119,8 @@ function FoodForm() {
       {success && <SuccessMessage message="飲食紀錄已新增！" onDismiss={() => setSuccess(false)} />}
       {error && <ErrorMessage message={error} />}
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2 space-y-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-2 space-y-2">
           <Label htmlFor="food-name">食物名稱 *</Label>
           <Input
             id="food-name"
@@ -239,8 +239,8 @@ function WorkoutForm() {
       {success && <SuccessMessage message="訓練紀錄已新增！" onDismiss={() => setSuccess(false)} />}
       {error && <ErrorMessage message={error} />}
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2 space-y-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-2 space-y-2">
           <Label htmlFor="exercise">動作名稱 *</Label>
           <Input
             id="exercise"
@@ -341,7 +341,7 @@ function SleepForm() {
       {success && <SuccessMessage message="睡眠紀錄已新增！" onDismiss={() => setSuccess(false)} />}
       {error && <ErrorMessage message={error} />}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="sleep-start">就寢時間</Label>
           <Input
@@ -433,7 +433,7 @@ function WeightForm() {
       {success && <SuccessMessage message="體重紀錄已新增！" onDismiss={() => setSuccess(false)} />}
       {error && <ErrorMessage message={error} />}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="body-weight">體重 (kg) *</Label>
           <Input

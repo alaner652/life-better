@@ -146,8 +146,8 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle className="text-base">基本資料</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2 space-y-2">
               <Label htmlFor="name">姓名 / 暱稱</Label>
               <Input
                 id="name"
@@ -189,7 +189,7 @@ export default function ProfilePage() {
             <CardTitle className="text-base">身體數據</CardTitle>
             <CardDescription className="text-xs">初始設定值，實際數據以日誌紀錄為準</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="height">身高 (cm)</Label>
               <Input
@@ -235,7 +235,7 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle className="text-base">訓練與目標</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>訓練經驗</Label>
               <Select value={form.training_experience} onValueChange={(v) => set("training_experience", v ?? "")}>

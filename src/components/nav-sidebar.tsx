@@ -26,7 +26,7 @@ export function NavSidebar() {
   }
 
   return (
-    <aside className="flex flex-col w-56 shrink-0 border-r border-border bg-card h-full">
+    <aside className="hidden md:flex flex-col w-56 shrink-0 border-r border-border bg-card h-full">
       <div className="px-4 py-5 border-b border-border">
         <span className="font-semibold text-lg tracking-tight">HealthOS</span>
       </div>
